@@ -1,0 +1,601 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Christmas allocation desk</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Fraunces:opsz,wght@9..144,500;9..144,600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      color-scheme: light;
+      --paper: #f5f6f1;
+      --surface: #fff;
+      --ink: #1d2b24;
+      --muted: #748078;
+      --line: #e2e8e1;
+      --pine: #174e3c;
+      --pine-light: #e8f1eb;
+      --coral: #c85c43;
+      --coral-light: #fbede8;
+      --gold: #d7a540;
+      --gold-light: #fbf3df;
+      --blue: #4b7183;
+      --blue-light: #eaf1f4;
+      --shadow: 0 12px 32px rgb(27 49 37 / 5%);
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--paper); color: var(--ink); font-family: "DM Sans", sans-serif; font-size: 14px; }
+    button, input, select { font: inherit; }
+    button { cursor: pointer; }
+    .topbar { height: 58px; display: flex; align-items: center; justify-content: space-between; padding: 0 4.2vw; background: var(--pine); color: white; }
+    .brand { display: flex; align-items: center; gap: 10px; font-size: 13px; font-weight: 700; letter-spacing: .02em; }
+    .brand-mark { width: 25px; height: 25px; display: grid; place-items: center; border: 1px solid rgb(255 255 255 / 35%); border-radius: 50%; color: #f3cb73; font-family: Georgia, serif; font-size: 16px; }
+    .top-meta { display: flex; gap: 20px; align-items: center; color: #d4e5dc; font-size: 12px; }
+    .live-dot { display: inline-block; width: 7px; height: 7px; margin-right: 7px; border-radius: 50%; background: #e6bd62; }
+    main { max-width: 1440px; margin: 0 auto; padding: 30px 4.2vw 56px; }
+    .page-heading { display: flex; align-items: end; justify-content: space-between; gap: 24px; margin-bottom: 24px; }
+    .eyebrow { color: var(--coral); font-weight: 700; font-size: 10px; text-transform: uppercase; letter-spacing: .13em; }
+    h1 { margin: 7px 0 5px; font: 500 34px/1.12 "Fraunces", Georgia, serif; letter-spacing: 0; }
+    .subtitle { margin: 0; color: var(--muted); font-size: 13px; }
+    .heading-actions { display: flex; gap: 9px; }
+    .button { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 38px; border: 1px solid var(--line); border-radius: 5px; padding: 0 13px; background: var(--surface); color: var(--ink); font-size: 12px; font-weight: 700; transition: background .15s, transform .15s; }
+    .button:hover { background: #f2f6f2; transform: translateY(-1px); }
+    .button-primary { border-color: var(--pine); background: var(--pine); color: #fff; }
+    .button-primary:hover { background: #103f30; }
+    .button:disabled { cursor: not-allowed; opacity: .5; transform: none; }
+    .icon { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+    .status-line { display: flex; align-items: center; gap: 8px; margin-bottom: 18px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 5px; background: #fff; color: var(--muted); font-size: 11px; }
+    .status-line.error { border-color: #efc7bb; background: var(--coral-light); color: #8d3f2d; }
+    .status-line.ready { border-color: #c9ded0; background: var(--pine-light); color: var(--pine); }
+    .status-line svg { flex: 0 0 auto; }
+    .dashboard { display: grid; grid-template-columns: minmax(245px, 285px) minmax(0, 1fr); gap: 18px; align-items: start; }
+    .sidebar, .main-column { display: grid; gap: 16px; min-width: 0; }
+    .panel { border: 1px solid var(--line); border-radius: 6px; background: var(--surface); box-shadow: var(--shadow); }
+    .panel-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 15px 16px 12px; }
+    .panel-heading h2 { margin: 0; font-size: 13px; font-weight: 700; }
+    .panel-heading p { margin: 4px 0 0; color: var(--muted); font-size: 11px; }
+    .panel-body { padding: 0 16px 16px; }
+    .section-label { display: block; margin: 0 0 8px; color: var(--muted); font-size: 10px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
+    .segmented { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 4px; border: 1px solid var(--line); border-radius: 5px; background: #f5f7f3; }
+    .segmented button { min-height: 33px; border: 0; border-radius: 3px; background: transparent; color: var(--muted); font-size: 11px; font-weight: 700; }
+    .segmented button[aria-pressed="true"] { background: white; color: var(--pine); box-shadow: 0 1px 4px rgb(20 45 32 / 12%); }
+    .policy-note { margin: 9px 0 16px; color: var(--muted); font-size: 11px; line-height: 1.55; }
+    .rule { height: 1px; margin: 15px 0; background: var(--line); }
+    .data-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 8px 0; border-top: 1px solid #eef1ed; }
+    .data-row:first-of-type { border-top: 0; }
+    .data-name { min-width: 0; }
+    .data-name strong { display: block; overflow: hidden; color: var(--ink); font-size: 11px; font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
+    .data-name span { display: block; margin-top: 3px; color: var(--muted); font-size: 10px; }
+    .data-actions { display: flex; gap: 6px; flex: 0 0 auto; }
+    .mini-button { border: 0; padding: 3px 0 3px 6px; background: transparent; color: var(--pine); font-size: 10px; font-weight: 700; }
+    input[type="file"] { display: none; }
+    .stock-list { display: grid; gap: 12px; max-height: 330px; overflow: auto; padding-right: 4px; }
+    .stock-top { display: flex; justify-content: space-between; gap: 8px; margin-bottom: 5px; font-size: 10px; }
+    .stock-top span:first-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .stock-top span:last-child { flex: 0 0 auto; color: var(--muted); font-variant-numeric: tabular-nums; }
+    .stock-track { height: 5px; overflow: hidden; border-radius: 4px; background: #edf0ec; }
+    .stock-fill { height: 100%; border-radius: inherit; background: var(--pine); transition: width .45s ease; }
+    .stock-fill.low { background: var(--coral); }
+    .stock-empty { padding: 12px 0; color: var(--muted); font-size: 11px; }
+    .kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+    .kpi { min-height: 104px; padding: 14px 15px; border: 1px solid var(--line); border-radius: 6px; background: var(--surface); box-shadow: var(--shadow); }
+    .kpi-label { color: var(--muted); font-size: 10px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; }
+    .kpi-value { margin-top: 11px; font: 500 28px/1 "Fraunces", Georgia, serif; font-variant-numeric: tabular-nums; }
+    .kpi-foot { margin-top: 7px; color: var(--muted); font-size: 10px; }
+    .kpi:nth-child(2) .kpi-value { color: var(--pine); }
+    .kpi:nth-child(3) .kpi-value { color: var(--coral); }
+    .kpi:nth-child(4) .kpi-value { color: #a67c25; }
+    .content-panel { overflow: hidden; }
+    .table-tools { display: flex; align-items: center; gap: 8px; }
+    .search { width: 190px; height: 34px; border: 1px solid var(--line); border-radius: 4px; padding: 0 10px; outline: 0; color: var(--ink); background: white; font-size: 11px; }
+    .search:focus, select:focus { border-color: #7ba58e; box-shadow: 0 0 0 2px rgb(23 78 60 / 9%); }
+    select { height: 34px; border: 1px solid var(--line); border-radius: 4px; padding: 0 25px 0 9px; background-color: white; color: var(--ink); font-size: 11px; outline: 0; }
+    .table-wrap { width: 100%; overflow: auto; border-top: 1px solid var(--line); }
+    table { width: 100%; border-collapse: collapse; text-align: left; }
+    th { position: sticky; top: 0; z-index: 1; padding: 10px 12px; background: #f8faf7; color: var(--muted); font-size: 9px; font-weight: 700; letter-spacing: .07em; text-transform: uppercase; white-space: nowrap; }
+    td { padding: 10px 12px; border-top: 1px solid #edf0ec; color: #34443b; font-size: 11px; white-space: nowrap; }
+    tbody tr:hover { background: #fbfcfa; }
+    .child-cell { display: flex; align-items: center; gap: 9px; }
+    .avatar { display: grid; flex: 0 0 27px; width: 27px; height: 27px; place-items: center; border-radius: 50%; background: var(--pine-light); color: var(--pine); font-size: 9px; font-weight: 700; }
+    .child-name { font-weight: 700; color: var(--ink); }
+    .sub-cell { margin-top: 3px; color: var(--muted); font-size: 9px; }
+    .badge { display: inline-flex; align-items: center; min-height: 21px; border-radius: 20px; padding: 0 8px; font-size: 9px; font-weight: 700; }
+    .badge.nice { background: var(--pine-light); color: var(--pine); }
+    .badge.naughty { background: var(--gold-light); color: #8d671d; }
+    .badge.unassigned { background: var(--coral-light); color: #a34531; }
+    .toy-score { display: flex; align-items: center; gap: 8px; min-width: 105px; font-variant-numeric: tabular-nums; }
+    .score-track { width: 55px; height: 4px; border-radius: 3px; background: #edf0ec; }
+    .score-fill { height: 100%; border-radius: inherit; background: var(--gold); }
+    .empty-state { padding: 35px 20px; color: var(--muted); text-align: center; font-size: 12px; }
+    .lower-grid { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(260px, .8fr); gap: 16px; }
+    .compact-table th, .compact-table td { padding: 9px 11px; }
+    .rate { display: flex; align-items: center; gap: 8px; font-variant-numeric: tabular-nums; }
+    .rate-track { width: 60px; height: 4px; border-radius: 4px; background: #edf0ec; }
+    .rate-fill { height: 100%; border-radius: inherit; background: var(--blue); }
+    .method { border-left: 3px solid var(--gold); padding: 10px 12px; background: #fcf8ed; color: #63583d; font-size: 10px; line-height: 1.6; }
+    .method strong { color: #493d22; }
+    .fine-print { margin-top: 10px; color: var(--muted); font-size: 9px; line-height: 1.55; }
+    .footer { margin-top: 20px; color: #87918a; font-size: 10px; text-align: right; }
+    @media (max-width: 1000px) {
+      main { padding-right: 24px; padding-left: 24px; }
+      .dashboard { grid-template-columns: 240px minmax(0, 1fr); }
+      .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .lower-grid { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 720px) {
+      .topbar { padding: 0 18px; }
+      .top-meta span:last-child { display: none; }
+      main { padding: 24px 15px 36px; }
+      .page-heading { align-items: start; flex-direction: column; gap: 14px; }
+      h1 { font-size: 30px; }
+      .dashboard { grid-template-columns: 1fr; }
+      .sidebar { grid-template-columns: 1fr; }
+      .stock-list { max-height: 260px; }
+      .kpis { gap: 7px; }
+      .kpi { min-height: 92px; padding: 12px; }
+      .kpi-value { font-size: 25px; }
+      .panel-heading { align-items: start; flex-direction: column; }
+      .table-tools { width: 100%; flex-wrap: wrap; }
+      .search { flex: 1 1 130px; width: auto; }
+      .table-tools select { flex: 0 0 auto; }
+      .heading-actions { width: 100%; }
+      .heading-actions .button { flex: 1; }
+    }
+    @media (prefers-reduced-motion: reduce) { *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; } }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand"><span class="brand-mark" aria-hidden="true">N</span><span>ST. NICHOLAS · OPERATIONS</span></div>
+    <div class="top-meta"><span><i class="live-dot"></i><span id="top-status">Waiting for data</span></span><span>CHRISTMAS ALLOCATION / 2026</span></div>
+  </header>
+  <main>
+    <div class="page-heading">
+      <div>
+        <div class="eyebrow">Toy allocation</div>
+        <h1>Christmas allocation desk</h1>
+        <p class="subtitle">A happiness-led recommendation, constrained by projected stock available by Christmas.</p>
+      </div>
+      <div class="heading-actions">
+        <button class="button" id="rerun-button" type="button" disabled title="Recalculate allocation">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 7v5h-5M4 17v-5h5"/><path d="M5.6 9a7 7 0 0 1 11.6-2L20 12M4 12l2.8 5a7 7 0 0 0 11.6-2"/></svg> Recalculate
+        </button>
+        <button class="button button-primary" id="export-button" type="button" disabled title="Download allocation CSV">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M5 17v3h14v-3"/></svg> Export allocation
+        </button>
+      </div>
+    </div>
+
+    <div class="status-line" id="status-line" role="status" aria-live="polite">
+      <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-8h.01"/></svg>
+      <span id="status-message">Loading the supplied children and inventory data…</span>
+    </div>
+
+    <div class="dashboard">
+      <aside class="sidebar">
+        <section class="panel">
+          <div class="panel-heading"><div><h2>Allocation policy</h2><p>Choose how naughty-or-nice status affects priority.</p></div></div>
+          <div class="panel-body">
+            <span class="section-label">Child priority</span>
+            <div class="segmented" role="group" aria-label="Child priority policy">
+              <button type="button" data-policy="equal" aria-pressed="true">Equal</button>
+              <button type="button" data-policy="nice" aria-pressed="false">Nice first</button>
+            </div>
+            <p class="policy-note" id="policy-note">Everyone competes equally. First maximize children served, then maximize total happiness.</p>
+            <div class="rule"></div>
+            <span class="section-label">Source data</span>
+            <div class="data-row">
+              <div class="data-name"><strong>Children Data.csv</strong><span id="children-file-state">Not loaded</span></div>
+              <div class="data-actions"><button class="mini-button" type="button" data-file="children">Replace</button><input id="children-file" type="file" accept=".csv,text/csv"></div>
+            </div>
+            <div class="data-row">
+              <div class="data-name"><strong>Inventory Data.csv</strong><span id="inventory-file-state">Not loaded</span></div>
+              <div class="data-actions"><button class="mini-button" type="button" data-file="inventory">Replace</button><input id="inventory-file" type="file" accept=".csv,text/csv"></div>
+            </div>
+            <div class="fine-print">Stock constraint uses <strong>Total available by Christmas</strong>. Finished stock alone is not used as a fallback.</div>
+          </div>
+        </section>
+
+        <section class="panel">
+          <div class="panel-heading"><div><h2>Projected stock</h2><p id="stock-caption">Christmas availability · used / total</p></div></div>
+          <div class="panel-body"><div class="stock-list" id="stock-list"><div class="stock-empty">Stock detail appears when the inventory file is loaded.</div></div></div>
+        </section>
+      </aside>
+
+      <section class="main-column">
+        <div class="kpis" aria-label="Allocation summary">
+          <article class="kpi"><div class="kpi-label">Children served</div><div class="kpi-value" id="kpi-served">—</div><div class="kpi-foot" id="kpi-served-foot">of — children</div></article>
+          <article class="kpi"><div class="kpi-label">Average happiness</div><div class="kpi-value" id="kpi-happiness">—</div><div class="kpi-foot">among children assigned a toy</div></article>
+          <article class="kpi"><div class="kpi-label">Unassigned</div><div class="kpi-value" id="kpi-unassigned">—</div><div class="kpi-foot">when projected stock runs out</div></article>
+          <article class="kpi"><div class="kpi-label">Vs. greedy baseline</div><div class="kpi-value" id="kpi-delta">—</div><div class="kpi-foot" id="kpi-delta-foot">total happiness points</div></article>
+        </div>
+
+        <section class="panel content-panel">
+          <div class="panel-heading">
+            <div><h2>Recommended allocation</h2><p id="allocation-caption">One gift per child · limited by projected Christmas stock</p></div>
+            <div class="table-tools">
+              <input class="search" id="search-input" type="search" placeholder="Find a child or toy" aria-label="Search children and toys">
+              <select id="status-filter" aria-label="Filter by allocation status"><option value="all">All children</option><option value="nice">Nice</option><option value="naughty">Naughty</option><option value="unassigned">Unassigned</option></select>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Child</th><th>Region</th><th>Status</th><th>Recommended toy</th><th>Happiness</th></tr></thead>
+              <tbody id="allocation-body"><tr><td colspan="5" class="empty-state">Load the CSVs to calculate recommendations.</td></tr></tbody>
+            </table>
+          </div>
+        </section>
+
+        <div class="lower-grid">
+          <section class="panel content-panel">
+            <div class="panel-heading"><div><h2>Fairness check</h2><p id="fairness-caption">Served rate and average happiness by continent</p></div><select id="fairness-dimension" aria-label="Fairness breakdown"><option value="continent">By continent</option><option value="age">By age band</option></select></div>
+            <div class="table-wrap">
+              <table class="compact-table"><thead><tr><th id="fairness-column-label">Continent</th><th>Children served</th><th>Served rate</th><th>Avg happiness</th></tr></thead><tbody id="fairness-body"><tr><td colspan="4" class="empty-state">Fairness summary appears after allocation.</td></tr></tbody></table>
+            </div>
+          </section>
+          <section class="panel">
+            <div class="panel-heading"><div><h2>How this recommendation works</h2><p>Objective and comparison</p></div></div>
+            <div class="panel-body">
+              <div class="method" id="method-copy"><strong>Priority order:</strong> maximize the number of children assigned a toy, then maximize happiness. The stock limit for each toy is its projected total available by Christmas.</div>
+              <p class="fine-print" id="baseline-copy">The baseline gives each child their highest-rated remaining toy in order. It is a simple comparison, not an optimized plan.</p>
+              <p class="fine-print">Children without a remaining feasible toy are left unassigned; no rating or status is silently changed.</p>
+            </div>
+          </section>
+        </div>
+      </section>
+    </div>
+    <div class="footer">Allocation is a recommendation. Review policy and source data before production changes.</div>
+  </main>
+
+  <script>
+    const state = { childRows: [], inventoryRows: [], children: [], inventory: [], toys: [], assignments: [], baseline: [], policy: "equal", warnings: [], calculation: 0 };
+    const byId = id => document.getElementById(id);
+
+    function parseCsv(text) {
+      const rows = [];
+      let row = [], field = "", quoted = false;
+      const source = text.replace(/^\uFEFF/, "");
+      for (let index = 0; index < source.length; index++) {
+        const char = source[index];
+        if (quoted) {
+          if (char === '"' && source[index + 1] === '"') { field += '"'; index++; }
+          else if (char === '"') quoted = false;
+          else field += char;
+        } else if (char === '"') quoted = true;
+        else if (char === ",") { row.push(field); field = ""; }
+        else if (char === "\n") { row.push(field.replace(/\r$/, "")); rows.push(row); row = []; field = ""; }
+        else field += char;
+      }
+      if (field.length || row.length) { row.push(field.replace(/\r$/, "")); rows.push(row); }
+      const headers = (rows.shift() || []).map(value => value.trim());
+      return rows.filter(values => values.some(value => value.trim() !== "")).map(values => Object.fromEntries(headers.map((header, i) => [header, (values[i] || "").trim()])));
+    }
+
+    function numberFrom(value) {
+      const result = Number(String(value ?? "").replace(/,/g, "").trim());
+      return Number.isFinite(result) ? result : 0;
+    }
+
+    function setStatus(message, kind = "") {
+      byId("status-message").textContent = message;
+      byId("status-line").className = `status-line ${kind}`.trim();
+      byId("top-status").textContent = kind === "ready" ? "Data loaded" : kind === "error" ? "Needs attention" : "Waiting for data";
+    }
+
+    function getHeaders(records) { return records.length ? Object.keys(records[0]) : []; }
+
+    function buildInputs() {
+      const childHeaders = getHeaders(state.childRows);
+      const inventoryHeaders = getHeaders(state.inventoryRows);
+      const nameKey = childHeaders.find(key => key.toLowerCase() === "child name");
+      const statusKey = childHeaders.find(key => key.toLowerCase() === "nice or naughty");
+      const continentKey = childHeaders.find(key => key.toLowerCase() === "continent");
+      const countryKey = childHeaders.find(key => key.toLowerCase() === "country");
+      const ageKey = childHeaders.find(key => key.toLowerCase() === "age");
+      const inventoryNameKey = inventoryHeaders.find(key => key.toLowerCase() === "toy name");
+      const availableKey = inventoryHeaders.find(key => key.toLowerCase() === "total available by christmas");
+      if (!nameKey || !statusKey || !inventoryNameKey || !availableKey) {
+        throw new Error("Required columns are missing. Children need Child name and Nice or Naughty; inventory must include Toy name and Total available by Christmas.");
+      }
+      const stockByToy = new Map(state.inventoryRows.map(row => [row[inventoryNameKey], Math.max(0, Math.floor(numberFrom(row[availableKey])))]));
+      const toyHeaders = childHeaders.filter(header => header.toLowerCase().endsWith(" happiness score"));
+      const toys = toyHeaders.map(header => header.slice(0, -" happiness score".length)).filter(name => stockByToy.has(name));
+      if (!toys.length) throw new Error("No matching toy names were found between children's happiness columns and inventory.");
+      const missingInventory = toyHeaders.map(header => header.slice(0, -" happiness score".length)).filter(name => !stockByToy.has(name));
+      const missingRatings = [...stockByToy.keys()].filter(name => !toyHeaders.some(header => header.slice(0, -" happiness score".length) === name));
+      state.warnings = [];
+      if (missingInventory.length) state.warnings.push(`${missingInventory.length} rated toy${missingInventory.length === 1 ? "" : "s"} missing from inventory`);
+      if (missingRatings.length) state.warnings.push(`${missingRatings.length} inventory item${missingRatings.length === 1 ? "" : "s"} have no happiness column`);
+      state.toys = toys.map(name => ({ name, available: stockByToy.get(name) }));
+      state.children = state.childRows.map((row, index) => ({
+        id: index,
+        name: row[nameKey] || `Child ${index + 1}`,
+        status: String(row[statusKey] || "").trim().toLowerCase() === "nice" ? "Nice" : "Naughty",
+        continent: continentKey ? row[continentKey] || "Unspecified" : "Unspecified",
+        country: countryKey ? row[countryKey] || "" : "",
+        age: ageKey ? row[ageKey] || "" : "",
+        happiness: Object.fromEntries(toys.map(name => [name, Math.max(0, Math.min(10, numberFrom(row[`${name} happiness score`])))]))
+      }));
+    }
+
+    class MinHeap {
+      constructor() { this.items = []; }
+      push(item) {
+        const values = this.items;
+        values.push(item);
+        let index = values.length - 1;
+        while (index > 0) {
+          const parent = Math.floor((index - 1) / 2);
+          if (values[parent][0] <= item[0]) break;
+          values[index] = values[parent]; index = parent;
+        }
+        values[index] = item;
+      }
+      pop() {
+        const values = this.items;
+        if (!values.length) return null;
+        const root = values[0], tail = values.pop();
+        if (values.length) {
+          let index = 0;
+          while (true) {
+            let child = index * 2 + 1;
+            if (child >= values.length) break;
+            if (child + 1 < values.length && values[child + 1][0] < values[child][0]) child++;
+            if (values[child][0] >= tail[0]) break;
+            values[index] = values[child]; index = child;
+          }
+          values[index] = tail;
+        }
+        return root;
+      }
+      get size() { return this.items.length; }
+    }
+
+    async function optimizeAllocation(calculation) {
+      const children = state.children, toys = state.toys;
+      const source = 0, childStart = 1, toyStart = childStart + children.length, sink = toyStart + toys.length;
+      const graph = Array.from({ length: sink + 1 }, () => []);
+      const toyEdges = Array.from({ length: children.length }, () => []);
+      const addEdge = (from, to, capacity, cost) => {
+        const forward = { to, rev: graph[to].length, cap: capacity, cost };
+        const reverse = { to: from, rev: graph[from].length, cap: 0, cost: -cost };
+        graph[from].push(forward); graph[to].push(reverse);
+        return forward;
+      };
+      const niceBoost = state.policy === "nice" ? children.length * 10001 : 0;
+      const maxScore = niceBoost + 10000;
+      children.forEach((child, childIndex) => {
+        const node = childStart + childIndex;
+        addEdge(source, node, 1, 0);
+        toys.forEach((toy, toyIndex) => {
+          const rating = Math.round(child.happiness[toy.name] * 1000);
+          const score = rating + (state.policy === "nice" && child.status === "Nice" ? niceBoost : 0);
+          const edge = addEdge(node, toyStart + toyIndex, 1, maxScore - score);
+          toyEdges[childIndex].push({ edge, toyIndex, rating });
+        });
+      });
+      toys.forEach((toy, index) => addEdge(toyStart + index, sink, toy.available, 0));
+
+      const potential = new Array(graph.length).fill(0);
+      let flow = 0;
+      while (true) {
+        const distance = new Array(graph.length).fill(Infinity);
+        const previousNode = new Array(graph.length).fill(-1);
+        const previousEdge = new Array(graph.length).fill(-1);
+        const heap = new MinHeap();
+        distance[source] = 0; heap.push([0, source]);
+        while (heap.size) {
+          const [currentDistance, node] = heap.pop();
+          if (currentDistance !== distance[node]) continue;
+          for (let edgeIndex = 0; edgeIndex < graph[node].length; edgeIndex++) {
+            const edge = graph[node][edgeIndex];
+            if (!edge.cap) continue;
+            const nextDistance = currentDistance + edge.cost + potential[node] - potential[edge.to];
+            if (nextDistance < distance[edge.to]) {
+              distance[edge.to] = nextDistance;
+              previousNode[edge.to] = node;
+              previousEdge[edge.to] = edgeIndex;
+              heap.push([nextDistance, edge.to]);
+            }
+          }
+        }
+        if (!Number.isFinite(distance[sink])) break;
+        for (let node = 0; node < graph.length; node++) if (Number.isFinite(distance[node])) potential[node] += distance[node];
+        for (let node = sink; node !== source; node = previousNode[node]) {
+          const edge = graph[previousNode[node]][previousEdge[node]];
+          edge.cap--;
+          graph[node][edge.rev].cap++;
+        }
+        flow++;
+        if (flow % 8 === 0) {
+          await new Promise(resolve => setTimeout(resolve, 0));
+          if (calculation !== state.calculation) return null;
+        }
+      }
+      return children.map((child, childIndex) => {
+        const chosen = toyEdges[childIndex].find(item => item.edge.cap === 0);
+        return { child, toy: chosen ? toys[chosen.toyIndex] : null, happiness: chosen ? chosen.rating / 1000 : null };
+      });
+    }
+
+    function greedyBaseline() {
+      const remaining = new Map(state.toys.map(toy => [toy.name, toy.available]));
+      const ordered = [...state.children].sort((a, b) => state.policy === "nice" ? Number(b.status === "Nice") - Number(a.status === "Nice") || a.id - b.id : a.id - b.id);
+      const byChild = new Map();
+      for (const child of ordered) {
+        const options = state.toys.filter(toy => remaining.get(toy.name) > 0).sort((a, b) => child.happiness[b.name] - child.happiness[a.name]);
+        const toy = options[0] || null;
+        if (toy) remaining.set(toy.name, remaining.get(toy.name) - 1);
+        byChild.set(child.id, { child, toy, happiness: toy ? child.happiness[toy.name] : null });
+      }
+      return state.children.map(child => byChild.get(child.id));
+    }
+
+    function formatNumber(value, digits = 0) { return Number(value).toLocaleString(undefined, { minimumFractionDigits: digits, maximumFractionDigits: digits }); }
+    function escapeHtml(value) { return String(value).replace(/[&<>"']/g, char => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[char])); }
+    function initials(name) { return name.split(/\s+/).slice(0, 2).map(part => part[0] || "").join("").toUpperCase(); }
+    function ageBand(age) {
+      const value = Number(age);
+      if (!Number.isFinite(value)) return "Unspecified";
+      if (value >= 1 && value <= 5) return "Ages 1–5";
+      if (value <= 11 && value >= 6) return "Ages 6–11";
+      if (value >= 12 && value <= 18) return "Ages 12–18";
+      return "Outside age bands";
+    }
+
+    function render() {
+      const assignments = state.assignments;
+      const served = assignments.filter(item => item.toy);
+      const totalHappiness = served.reduce((sum, item) => sum + item.happiness, 0);
+      const baselineServed = state.baseline.filter(item => item.toy).length;
+      const baselineHappiness = state.baseline.reduce((sum, item) => sum + (item.happiness || 0), 0);
+      const delta = totalHappiness - baselineHappiness;
+      const stockUsed = new Map();
+      served.forEach(item => stockUsed.set(item.toy.name, (stockUsed.get(item.toy.name) || 0) + 1));
+      byId("kpi-served").textContent = formatNumber(served.length);
+      byId("kpi-served-foot").textContent = `of ${formatNumber(state.children.length)} children`;
+      byId("kpi-happiness").textContent = served.length ? formatNumber(totalHappiness / served.length, 1) : "0.0";
+      byId("kpi-unassigned").textContent = formatNumber(state.children.length - served.length);
+      byId("kpi-delta").textContent = `${delta >= 0 ? "+" : "−"}${formatNumber(Math.abs(delta), 1)}`;
+      byId("kpi-delta-foot").textContent = `total points · greedy served ${formatNumber(baselineServed)}`;
+      byId("allocation-caption").textContent = `${formatNumber(served.length)} assigned · ${formatNumber(state.children.length - served.length)} unassigned · one toy per child`;
+      byId("baseline-copy").textContent = `Greedy baseline: each child takes their highest-rated toy still in stock, in ${state.policy === "nice" ? "nice-first" : "source"} order. It serves ${formatNumber(baselineServed)} children with ${formatNumber(baselineHappiness, 1)} total happiness points.`;
+      byId("method-copy").innerHTML = state.policy === "nice"
+        ? "<strong>Priority order:</strong> maximize the number of children assigned, prioritize nice children among those assignments, then maximize happiness. Naughty children remain eligible. Stock limits use projected Christmas totals."
+        : "<strong>Priority order:</strong> maximize the number of children assigned a toy, then maximize total happiness. Nice and naughty status does not alter a child's rating or eligibility. Stock limits use projected Christmas totals.";
+
+      const filter = byId("status-filter").value;
+      const query = byId("search-input").value.trim().toLowerCase();
+      const visible = assignments.filter(item => {
+        const matchesFilter = filter === "all" || (filter === "unassigned" ? !item.toy : item.child.status.toLowerCase() === filter);
+        const matchesQuery = !query || `${item.child.name} ${item.child.continent} ${item.child.country} ${item.toy?.name || ""}`.toLowerCase().includes(query);
+        return matchesFilter && matchesQuery;
+      });
+      byId("allocation-body").innerHTML = visible.length ? visible.map(item => {
+        const child = item.child;
+        const statusClass = child.status.toLowerCase();
+        const toyCell = item.toy ? escapeHtml(item.toy.name) : '<span class="badge unassigned">No stock</span>';
+        const scoreCell = item.toy ? `<div class="toy-score"><span>${formatNumber(item.happiness, 1)}</span><div class="score-track"><div class="score-fill" style="width:${Math.max(0, Math.min(100, item.happiness * 10))}%"></div></div></div>` : "—";
+        const geography = child.country ? `${escapeHtml(child.country)}${child.age ? ` · age ${escapeHtml(child.age)}` : ""}` : child.age ? `Age ${escapeHtml(child.age)}` : "";
+        return `<tr><td><div class="child-cell"><span class="avatar">${escapeHtml(initials(child.name))}</span><div><div class="child-name">${escapeHtml(child.name)}</div><div class="sub-cell">${geography}</div></div></div></td><td>${escapeHtml(child.continent)}</td><td><span class="badge ${statusClass}">${escapeHtml(child.status)}</span></td><td>${toyCell}</td><td>${scoreCell}</td></tr>`;
+      }).join("") : '<tr><td colspan="5" class="empty-state">No children match this filter.</td></tr>';
+
+      const dimension = byId("fairness-dimension").value;
+      const groupLabel = dimension === "age" ? "Age band" : "Continent";
+      byId("fairness-caption").textContent = `Served rate and average happiness by ${dimension === "age" ? "age band" : "continent"}`;
+      byId("fairness-column-label").textContent = groupLabel;
+      const groups = new Map();
+      assignments.forEach(item => {
+        const key = dimension === "age" ? ageBand(item.child.age) : item.child.continent || "Unspecified";
+        if (!groups.has(key)) groups.set(key, { total: 0, served: 0, happiness: 0 });
+        const group = groups.get(key); group.total++;
+        if (item.toy) { group.served++; group.happiness += item.happiness; }
+      });
+      byId("fairness-body").innerHTML = [...groups.entries()].sort((a, b) => a[0].localeCompare(b[0])).map(([name, group]) => {
+        const rate = group.total ? group.served / group.total * 100 : 0;
+        const average = group.served ? group.happiness / group.served : 0;
+        return `<tr><td>${escapeHtml(name)}</td><td>${formatNumber(group.served)} / ${formatNumber(group.total)}</td><td><div class="rate"><span>${formatNumber(rate)}%</span><div class="rate-track"><div class="rate-fill" style="width:${rate}%"></div></div></div></td><td>${group.served ? formatNumber(average, 1) : "—"}</td></tr>`;
+      }).join("") || '<tr><td colspan="4" class="empty-state">No region data available.</td></tr>';
+
+      byId("stock-list").innerHTML = state.toys.map(toy => {
+        const used = stockUsed.get(toy.name) || 0;
+        const percent = toy.available ? used / toy.available * 100 : 0;
+        return `<div><div class="stock-top"><span title="${escapeHtml(toy.name)}">${escapeHtml(toy.name)}</span><span>${formatNumber(used)} / ${formatNumber(toy.available)}</span></div><div class="stock-track"><div class="stock-fill ${percent > 90 ? "low" : ""}" style="width:${Math.min(100, percent)}%"></div></div></div>`;
+      }).join("");
+      byId("stock-caption").textContent = `Christmas availability · ${formatNumber(served.length)} toys assigned`;
+      byId("rerun-button").disabled = false;
+      byId("export-button").disabled = false;
+      const warnings = state.warnings.length ? ` · Check data: ${state.warnings.join("; ")}.` : "";
+      setStatus(`${formatNumber(state.children.length)} children and ${formatNumber(state.toys.length)} matching toys loaded. Projected stock by Christmas is the active constraint.${warnings}`, state.warnings.length ? "" : "ready");
+    }
+
+    async function recalculate() {
+      if (!state.children.length || !state.toys.length) return;
+      const calculation = ++state.calculation;
+      byId("rerun-button").disabled = true;
+      byId("export-button").disabled = true;
+      setStatus("Optimizing assignments against projected Christmas stock…", "");
+      try {
+        await new Promise(resolve => setTimeout(resolve, 40));
+        const assignments = await optimizeAllocation(calculation);
+        if (!assignments || calculation !== state.calculation) return;
+        state.assignments = assignments;
+        state.baseline = greedyBaseline();
+        render();
+      } catch (error) {
+        if (calculation === state.calculation) {
+          setStatus(error.message || "The allocation could not be calculated.", "error");
+          byId("rerun-button").disabled = false;
+        }
+      }
+    }
+
+    async function readDefaultFile(filename) {
+      const response = await fetch(encodeURI(filename));
+      if (!response.ok) throw new Error(`Could not load ${filename} (${response.status}).`);
+      return parseCsv(await response.text());
+    }
+
+    async function loadDefaults() {
+      try {
+        const [children, inventory] = await Promise.all([readDefaultFile("Children Data.csv"), readDefaultFile("Inventory Data.csv")]);
+        state.childRows = children; state.inventoryRows = inventory;
+        buildInputs();
+        byId("children-file-state").textContent = `${formatNumber(state.childRows.length)} records loaded`;
+        byId("inventory-file-state").textContent = `${formatNumber(state.inventoryRows.length)} toys · Christmas totals`;
+        recalculate();
+      } catch (error) {
+        setStatus("Automatic loading is unavailable here. Choose the supplied Children Data.csv and Inventory Data.csv files below to continue.", "");
+      }
+    }
+
+    async function replaceFile(kind, file) {
+      if (!file) return;
+      try {
+        const records = parseCsv(await file.text());
+        if (kind === "children") state.childRows = records;
+        else state.inventoryRows = records;
+        buildInputs();
+        byId("children-file-state").textContent = `${formatNumber(state.childRows.length)} records loaded`;
+        byId("inventory-file-state").textContent = `${formatNumber(state.inventoryRows.length)} toys · Christmas totals`;
+        recalculate();
+      } catch (error) {
+        setStatus(error.message || "Could not read the selected CSV.", "error");
+      }
+    }
+
+    function downloadAllocation() {
+      const quote = value => `"${String(value ?? "").replace(/"/g, '""')}"`;
+      const rows = [["Child name", "Continent", "Country", "Age", "Nice or Naughty", "Recommended toy", "Happiness score", "Available by Christmas"]];
+      state.assignments.forEach(item => rows.push([
+        item.child.name, item.child.continent, item.child.country, item.child.age, item.child.status,
+        item.toy?.name || "", item.happiness ?? "", item.toy?.available ?? ""
+      ]));
+      const blob = new Blob([rows.map(row => row.map(quote).join(",")).join("\r\n")], { type: "text/csv;charset=utf-8" });
+      const link = document.createElement("a");
+      link.href = URL.createObjectURL(blob); link.download = "christmas-toy-allocation.csv";
+      document.body.append(link); link.click(); link.remove(); URL.revokeObjectURL(link.href);
+    }
+
+    document.querySelectorAll("[data-policy]").forEach(button => button.addEventListener("click", () => {
+      state.policy = button.dataset.policy;
+      document.querySelectorAll("[data-policy]").forEach(item => item.setAttribute("aria-pressed", String(item === button)));
+      byId("policy-note").textContent = state.policy === "nice"
+        ? "Nice children are prioritized for available gifts; naughty children remain eligible. Happiness breaks ties within priority."
+        : "Everyone competes equally. First maximize children served, then maximize total happiness.";
+      recalculate();
+    }));
+    document.querySelectorAll("[data-file]").forEach(button => button.addEventListener("click", () => byId(`${button.dataset.file}-file`).click()));
+    byId("children-file").addEventListener("change", event => replaceFile("children", event.target.files[0]));
+    byId("inventory-file").addEventListener("change", event => replaceFile("inventory", event.target.files[0]));
+    byId("search-input").addEventListener("input", () => state.assignments.length && render());
+    byId("status-filter").addEventListener("change", () => state.assignments.length && render());
+    byId("fairness-dimension").addEventListener("change", () => state.assignments.length && render());
+    byId("rerun-button").addEventListener("click", recalculate);
+    byId("export-button").addEventListener("click", downloadAllocation);
+    loadDefaults();
+  </script>
+</body>
+</html>
